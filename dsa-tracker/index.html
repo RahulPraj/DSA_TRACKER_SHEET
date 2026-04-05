@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSA Tracker — Daily Problem Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <rect x="1" y="1" width="7" height="7" rx="1.5" fill="currentColor" opacity="1"/>
+          <rect x="10" y="1" width="7" height="7" rx="1.5" fill="currentColor" opacity="0.6"/>
+          <rect x="1" y="10" width="7" height="7" rx="1.5" fill="currentColor" opacity="0.6"/>
+          <rect x="10" y="10" width="7" height="7" rx="1.5" fill="currentColor" opacity="0.3"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">DSA Tracker</div>
+        <div class="brand-sub">Daily problem log</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="offline-pill" id="offline-pill" style="display:none">⚡ Offline</div>
+      <div class="streak-pill">🔥 <span id="streak-num">0</span> day streak</div>
+      <button class="icon-btn-hdr green-btn" onclick="exportExcel()">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 1v8M3 6.5L6.5 10 10 6.5M1 11h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Excel
+      </button>
+      <button class="icon-btn-hdr amber-btn" onclick="backupJSON()" title="Download full backup as JSON">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 1v8M3 6.5L6.5 10 10 6.5M1 11h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Backup
+      </button>
+      <button class="icon-btn-hdr" onclick="document.getElementById('restore-input').click()" title="Restore from JSON backup">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 12V4M3 6.5L6.5 3 10 6.5M1 2h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Restore
+      </button>
+      <input type="file" id="restore-input" accept=".json" style="display:none" onchange="restoreJSON(event)">
+      <button class="icon-btn-hdr" onclick="toggleTheme()"><span id="theme-icon">🌙</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-label">Total solved</div><div class="stat-num accent-blue" id="s-total">0</div></div>
+    <div class="stat-card"><div class="stat-label">Solved today</div><div class="stat-num accent-green" id="s-today">0</div></div>
+    <div class="stat-card"><div class="stat-label">Easy</div><div class="stat-num accent-teal" id="s-easy">0</div></div>
+    <div class="stat-card"><div class="stat-label">Medium</div><div class="stat-num accent-amber" id="s-med">0</div></div>
+    <div class="stat-card"><div class="stat-label">Hard</div><div class="stat-num accent-red" id="s-hard">0</div></div>
+    <div class="stat-card"><div class="stat-label">Pending</div><div class="stat-num accent-muted" id="s-pend">0</div></div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-card">
+    <div class="toolbar">
+      <input type="text" id="srch" class="search-input" placeholder="Search questions…" oninput="render()">
+      <div class="filters">
+        <select id="filt-diff" onchange="render()">
+          <option value="all">All difficulty</option>
+          <option value="easy">Easy</option>
+          <option value="medium">Medium</option>
+          <option value="hard">Hard</option>
+        </select>
+        <select id="filt-status" onchange="render()">
+          <option value="all">All status</option>
+          <option value="done">Done</option>
+          <option value="pending">Pending</option>
+        </select>
+        <select id="filt-plat" onchange="render()">
+          <option value="all">All platforms</option>
+          <option value="LeetCode">LeetCode</option>
+          <option value="Codeforces">Codeforces</option>
+          <option value="HackerRank">HackerRank</option>
+          <option value="GeeksforGeeks">GeeksforGeeks</option>
+          <option value="CodeChef">CodeChef</option>
+          <option value="AtCoder">AtCoder</option>
+        </select>
+      </div>
+      <button class="add-btn" onclick="openModal()">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Add question
+      </button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <colgroup>
+          <col style="width:40px"><col style="width:90px"><col style="width:200px">
+          <col style="width:84px"><col style="width:100px"><col style="width:110px">
+          <col style="width:82px"><col style="width:76px"><col style="width:180px">
+          <col style="width:80px">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>#</th><th>Date</th><th>Question</th><th>Difficulty</th>
+            <th>Status</th><th>Platform</th><th>Code link</th><th>Solution</th>
+            <th>Hint / Notes</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Solution viewer -->
+  <div class="sol-card" id="sol-card">
+    <div class="sol-header">
+      <div class="sol-header-left">
+        <div class="sol-dot"></div>
+        <span class="sol-title" id="sp-title">Solution viewer</span>
+      </div>
+      <button class="sol-close-btn" onclick="closeSol()">✕ Close</button>
+    </div>
+    <div class="sol-body">
+      <div class="sol-meta" id="sp-meta"></div>
+      <div id="sp-code-wrap">
+        <div class="sol-section-label">Code</div>
+        <pre class="sol-code" id="sp-code"></pre>
+      </div>
+      <div id="sp-sol-file-wrap" style="display:none; margin-top:14px">
+        <div class="sol-section-label">Attached solution file</div>
+        <div id="sp-sol-file-content"></div>
+      </div>
+      <div id="sp-notion-wrap" style="display:none; margin-top:14px">
+        <div class="sol-section-label">Notion page</div>
+        <a class="notion-card" id="sp-notion-link" target="_blank" rel="noopener">
+          <div class="notion-icon">N</div>
+          <div class="notion-info">
+            <div class="notion-title">Open in Notion</div>
+            <div class="notion-url" id="sp-notion-url"></div>
+          </div>
+          <div class="notion-arrow">↗</div>
+        </a>
+      </div>
+      <div class="sol-hint" id="sp-hint" style="display:none"></div>
+      <div id="sp-hint-file-wrap" style="display:none; margin-top:14px">
+        <div class="sol-section-label">Hint image / file</div>
+        <div id="sp-hint-file-content"></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- Modal -->
+<div class="overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="m-title">Add question</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+
+    <div class="form-row-2">
+      <div class="fld">
+        <label>Date</label>
+        <input type="date" id="f-date">
+      </div>
+      <div class="fld">
+        <label>Platform</label>
+        <select id="f-plat">
+          <option>LeetCode</option><option>Codeforces</option><option>HackerRank</option>
+          <option>GeeksforGeeks</option><option>CodeChef</option><option>AtCoder</option><option>Other</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="fld">
+      <label>Question name</label>
+      <input type="text" id="f-name" placeholder="e.g. Two Sum">
+    </div>
+
+    <div class="fld">
+      <label>Difficulty</label>
+      <div class="diff-pick">
+        <div class="dp active-easy" data-d="easy" onclick="pickDiff('easy')">Easy</div>
+        <div class="dp" data-d="medium" onclick="pickDiff('medium')">Medium</div>
+        <div class="dp" data-d="hard" onclick="pickDiff('hard')">Hard</div>
+      </div>
+    </div>
+
+    <div class="fld">
+      <label>Code / submission link</label>
+      <input type="text" id="f-link" placeholder="https://leetcode.com/submissions/…">
+    </div>
+
+    <!-- Solution block -->
+    <div class="section-block">
+      <div class="section-block-title">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="1" y="1" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M3.5 5l2 2-2 2M7 9h2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Solution
+      </div>
+      <div class="fld">
+        <label>Paste code</label>
+        <textarea id="f-sol" rows="5" placeholder="Paste your solution code here…"></textarea>
+      </div>
+      <div class="fld">
+        <label>Notion page link</label>
+        <input type="text" id="f-notion" placeholder="https://notion.so/your-page-id">
+        <div class="field-hint">Paste any Notion URL — shows as a clickable card in the viewer</div>
+      </div>
+      <div class="fld" style="margin-bottom:0">
+        <label>Attach a file (code file, PDF, image)</label>
+        <div class="file-drop-zone" id="sol-drop" onclick="document.getElementById('f-sol-file').click()" ondragover="onDragOver(event)" ondrop="onDrop(event,'sol')">
+          <div class="drop-icon">📎</div>
+          <div id="sol-drop-text" class="drop-text">Click or drag & drop any file</div>
+          <div class="drop-sub">Stored in your browser — works offline</div>
+          <input type="file" id="f-sol-file" style="display:none" onchange="onFileChange(event,'sol')">
+        </div>
+        <div class="file-preview" id="sol-file-preview" style="display:none"></div>
+      </div>
+    </div>
+
+    <!-- Hint block -->
+    <div class="section-block">
+      <div class="section-block-title">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><circle cx="6.5" cy="6.5" r="5.5" stroke="currentColor" stroke-width="1.3"/><path d="M6.5 6v3M6.5 4h.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Hint / Notes
+      </div>
+      <div class="fld">
+        <label>Write your hint or approach</label>
+        <input type="text" id="f-hint" placeholder="e.g. Sliding window — O(n) time, O(1) space">
+      </div>
+      <div class="fld" style="margin-bottom:0">
+        <label>Attach image or file</label>
+        <div class="file-drop-zone" id="hint-drop" onclick="document.getElementById('f-hint-file').click()" ondragover="onDragOver(event)" ondrop="onDrop(event,'hint')">
+          <div class="drop-icon">🖼️</div>
+          <div id="hint-drop-text" class="drop-text">Click or drag & drop an image or file</div>
+          <div class="drop-sub">PNG, JPG, PDF, any file — stored offline</div>
+          <input type="file" id="f-hint-file" style="display:none" onchange="onFileChange(event,'hint')">
+        </div>
+        <div class="file-preview" id="hint-file-preview" style="display:none"></div>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveRow()">Save question</button>
+    </div>
+  </div>
+</div>
+
+<!-- Image lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <img id="lightbox-img" src="" alt="hint image">
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
